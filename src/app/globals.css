@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Apple-like: the system font (SF on Apple devices), a light
+ * grey canvas with white surfaces that float on soft shadows instead of
+ * borders, and generous radii. The neutral scale is Tailwind's slate; the
+ * single accent is the company logo blue (#0B3D91). Status tones are reserved
+ * for state (success / warning / danger) and never used decoratively.
+ */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #dbe5f8;
+  --color-brand-200: #b9ccf0;
+  --color-brand-300: #8ba9e3;
+  --color-brand-400: #5b82d1;
+  --color-brand-500: #2f5fbd;
+  --color-brand-600: #1a4ba6;
+  --color-brand-700: #0b3d91;
+  --color-brand-800: #0a3178;
+  --color-brand-900: #0a2a61;
+
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+  --color-success-800: #065f46;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+  --color-danger-800: #991b1b;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.375rem;
+
+  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.03), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.04), 0 12px 32px -8px rgb(0 0 0 / 0.18);
+  --shadow-dialog: 0 0 0 1px rgb(0 0 0 / 0.05), 0 32px 64px -16px rgb(0 0 0 / 0.3);
+}
+
+/* Semantic aliases used by the primitives. */
+:root {
+  --surface: #ffffff;
+  --canvas: #f5f5f7;
+  --border: var(--color-slate-200);
+  --text: var(--color-slate-900);
+  --text-muted: var(--color-slate-500);
+  --ring: var(--color-brand-500);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.006em;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* One visible focus ring everywhere; mouse clicks do not show it. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-brand-700);
+  }
+
+  dialog::backdrop {
+    background: rgb(15 23 42 / 0.45);
+  }
+}
+
+/* The phone menu sheet arrives with a short fade and rise. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chevron for native selects (the native arrow is removed by appearance-none). */
+@utility select-chevron {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Printing a page with a `.print-area` prints only that area, without the
+ * sidebar, top bar or page header, starting at the top of the sheet.
+ */
+@media print {
+  body:has(.print-area) * {
+    visibility: hidden;
+  }
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible;
+  }
+  body:has(.print-area) .print-area {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: 0;
+    box-shadow: none;
+  }
+  body:has(.print-area) {
+    background: #fff;
+  }
+}
