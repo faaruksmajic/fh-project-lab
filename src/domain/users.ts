@@ -64,7 +64,8 @@ const under = (pathname: string, prefix: string) => pathname === prefix || pathn
 
 export function ruleForPath(pathname: string): PathRule {
   if (pathname === "/" || under(pathname, "/fakture") || under(pathname, "/api/pdf") || under(pathname, "/api/preview")) return "fakture";
-  if (under(pathname, "/profil")) return "any";
+  if (under(pathname, "/profil") || under(pathname, "/api/logo")) return "any";
+  if (under(pathname, "/podesavanje")) return "firma";
   if (under(pathname, "/api/ugovori")) return "ugovori";
   if (under(pathname, "/api/dokumenti")) return "dokumenti";
   if (under(pathname, "/api/timesheet")) return "timesheet";

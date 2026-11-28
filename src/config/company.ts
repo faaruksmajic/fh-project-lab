@@ -1,31 +1,31 @@
 /**
  * Company details printed on every invoice. This is the only place they live;
- * TODO: fill in FH Project Lab's real details before issuing invoices.
+ * These are only the fallbacks: the values entered in Podešavanje firme / Info firme
+ * (stored in the database) are what invoices print, see `invoiceCompany`.
  */
 export const company = {
   legalName: "FH Project Lab",
   shortName: "FH Project Lab",
   /** Account holder name as printed in the bank block of foreign invoices. */
   bankAccountHolder: "FH PROJECT LAB",
-  address: "TODO adresa",
-  phone: "TODO telefon",
-  email: "TODO email",
-  idNumber: "TODO ID broj",
+  address: "",
+  phone: "",
+  email: "",
+  idNumber: "",
   /** Žiro račun / account number at Addiko Bank. */
-  bankAccount: "TODO žiro račun",
-  bankName: "TODO banka",
+  bankAccount: "",
+  bankName: "",
   /** Bank name and address as printed on foreign invoices. */
-  bankAddress: "TODO banka i adresa banke",
-  swift: "TODO SWIFT",
-  iban: "TODO IBAN",
-  responsiblePerson: "TODO odgovorno lice",
+  bankAddress: "",
+  swift: "",
+  iban: "",
+  responsiblePerson: "",
   /** Days the client has to raise a complaint ("Reklamacija N dana"). */
   complaintDays: 5,
 } as const;
 
 /** Fixed texts on the domestic (Bosnian) invoice. */
 export const domesticTexts = {
-  vatExemption: "FH Project Lab nije u PDV sistemu, oslobođen prema članu 57. Zakona o PDV-u.",
   electronic: "Ovaj račun je generiran elektronski i valjan je bez pečata i potpisa.",
 } as const;
 
@@ -40,3 +40,26 @@ export const foreignTexts = {
   electronic:
     "Bill/ invoice was published electronically and is valid without the stamp and signature.",
 } as const;
+
+/** The company block an invoice prints: the saved Info firme values over the fallbacks above. */
+export interface InvoiceCompany {
+  legalName: string;
+  shortName: string;
+  bankAccountHolder: string;
+  address: string;
+  phone: string;
+  email: string;
+  idNumber: string;
+  bankAccount: string;
+  bankName: string;
+  bankAddress: string;
+  swift: string;
+  iban: string;
+  responsiblePerson: string;
+  complaintDays: number;
+}
+
+/** "<Naziv> nije u PDV sistemu ..." for the domestic invoice. */
+export function domesticVatExemption(c: Pick<InvoiceCompany, "shortName" | "legalName">): string {
+  return `${c.shortName || c.legalName} nije u PDV sistemu, oslobođen prema članu 57. Zakona o PDV-u.`;
+}

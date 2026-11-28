@@ -7,7 +7,7 @@
  * register-only and is never printed.
  */
 import { Document, Page, Text, View } from "@react-pdf/renderer";
-import { company, foreignTexts } from "@/config/company";
+import { foreignTexts } from "@/config/company";
 import type { Invoice } from "@/domain/types";
 import {
   Footer,
@@ -67,7 +67,7 @@ export function foreignTotalsRows(invoice: Invoice): TotalsRow[] {
   ];
 }
 
-export function ForeignInvoice({ invoice, assets }: TemplateProps) {
+export function ForeignInvoice({ invoice, assets, company }: TemplateProps) {
   const { client, currency } = invoice;
   const columnLabels = [
     "It",
@@ -144,7 +144,7 @@ export function ForeignInvoice({ invoice, assets }: TemplateProps) {
           <Text style={styles.small}>{company.shortName}</Text>
         </View>
 
-        <Footer />
+        <Footer company={company} />
       </Page>
     </Document>
   );

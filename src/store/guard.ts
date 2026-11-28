@@ -31,6 +31,12 @@ const RULES: Record<keyof Store, Rule> = {
   saveSettings: ["postavke"],
   getCompanyInfo: "any",
   saveCompanyInfo: ["firma"],
+  getSetup: "any",
+  saveSetup: ["firma"],
+  // The routes serving the stamp and signature check potpisivanje/firma themselves.
+  getBrandImage: "any",
+  saveBrandImage: ["firma"],
+  listBrandImages: "any",
   listPartners: ["obracun", "fakture"],
   upsertPartner: ["obracun"],
   deletePartner: ["obracun"],

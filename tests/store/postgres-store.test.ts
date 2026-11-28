@@ -78,7 +78,7 @@ afterAll(async () => {
 beforeEach(async () => {
   // Touch the store first so the schema exists, then start every test from empty tables.
   await store.listInvoices();
-  await db.exec("DELETE FROM pdfs; DELETE FROM invoices; DELETE FROM clients; DELETE FROM settings; DELETE FROM partner_entries; DELETE FROM partners; DELETE FROM contract_files; DELETE FROM contracts; DELETE FROM person_document_files; DELETE FROM person_documents; DELETE FROM contract_people; DELETE FROM activity_log; DELETE FROM time_entries; DELETE FROM timesheet_settings; DELETE FROM agent_tokens; DELETE FROM users;");
+  await db.exec("DELETE FROM pdfs; DELETE FROM invoices; DELETE FROM clients; DELETE FROM settings; DELETE FROM partner_entries; DELETE FROM partners; DELETE FROM contract_files; DELETE FROM contracts; DELETE FROM person_document_files; DELETE FROM person_documents; DELETE FROM contract_people; DELETE FROM activity_log; DELETE FROM time_entries; DELETE FROM timesheet_settings; DELETE FROM agent_tokens; DELETE FROM users; DELETE FROM brand_images;");
 });
 
 describe("postgres store schema", () => {
@@ -86,7 +86,7 @@ describe("postgres store schema", () => {
     const tables = await sql.query(
       `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`,
     );
-    expect(tables.map((t) => t.table_name)).toEqual(["activity_log", "agent_tokens", "clients", "contract_files", "contract_people", "contracts", "invoices", "partner_entries", "partners", "pdfs", "person_document_files", "person_documents", "settings", "time_entries", "timesheet_settings", "users"]);
+    expect(tables.map((t) => t.table_name)).toEqual(["activity_log", "agent_tokens", "brand_images", "clients", "contract_files", "contract_people", "contracts", "invoices", "partner_entries", "partners", "pdfs", "person_document_files", "person_documents", "settings", "time_entries", "timesheet_settings", "users"]);
 
     const second = createPostgresStore(sql);
     await expect(second.listInvoices()).resolves.toEqual([]);
@@ -248,6 +248,27 @@ describe("postgres store settings", () => {
     await store.saveSettings({ showPayment: true, showHandedOver: true });
     await expect(store.getSettings()).resolves.toEqual({ showPayment: true, showHandedOver: true });
     await expect(sql.query(`SELECT count(*)::int AS n FROM settings`)).resolves.toEqual([{ n: 1 }]);
+  });
+});
+
+describe("postgres store setup and brand images", () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
+  it("keeps the setup steps next to the settings", async () => {
+    await expect(store.getSetup()).resolves.toEqual({ steps: {} });
+    await store.saveSetup({ steps: { podaci: "done", logo: "skipped" } });
+    await expect(store.getSetup()).resolves.toEqual({ steps: { podaci: "done", logo: "skipped" } });
+  });
+
+  it("stores, replaces and lists uploaded images", async () => {
+    await expect(store.getBrandImage("logo")).resolves.toBeUndefined();
+    await expect(store.listBrandImages()).resolves.toEqual({});
+    await store.saveBrandImage("logo", { bytes: png, contentType: "image/png", updatedAt: "2026-11-28T10:00:00.000Z" });
+    await store.saveBrandImage("logo", { bytes: png.slice(0, 9), contentType: "image/png", updatedAt: "2026-11-28T11:00:00.000Z" });
+    const logo = await store.getBrandImage("logo");
+    expect(Array.from(logo!.bytes)).toEqual(Array.from(png.slice(0, 9)));
+    expect(logo!.contentType).toBe("image/png");
+    await expect(store.listBrandImages()).resolves.toEqual({ logo: "2026-11-28T11:00:00.000Z" });
   });
 });
 

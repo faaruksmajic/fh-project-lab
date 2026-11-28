@@ -10,6 +10,7 @@ import { normalizeCompanyInfo } from "@/domain/companyInfo";
 import type { Contract, ContractPerson } from "@/domain/contracts";
 import type { PersonDocument } from "@/domain/documents";
 import { normalizeSettings } from "@/domain/settings";
+import { normalizeSetup, sniffImageType } from "@/domain/setup";
 import type { AgentToken, TimeEntry, TimesheetSettings } from "@/domain/timesheet";
 import type { Client, Invoice } from "@/domain/types";
 import type { User } from "@/domain/users";
@@ -47,6 +48,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS settings (
     key text PRIMARY KEY,
     data jsonb NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS brand_images (
+    key text PRIMARY KEY,
+    bytes bytea NOT NULL,
+    content_type text NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE TABLE IF NOT EXISTS partners (
     id text PRIMARY KEY,
@@ -141,6 +148,9 @@ const SCHEMA = [
 const SETTINGS_KEY = "app";
 /** Info firme lives in the settings table under its own key. */
 const COMPANY_INFO_KEY = "company";
+
+/** Podešavanje firme progress, in the same settings table. */
+const SETUP_KEY = "setup";
 
 /** Serializes history imports across connections; any fixed key works as long as it is the only user. */
 const IMPORT_LOCK_KEY = 727001;
@@ -318,6 +328,41 @@ export function createPostgresStore(sql: SqlClient): Store {
         [COMPANY_INFO_KEY, JSON.stringify(value)],
       );
       return value;
+    },
+
+    async getSetup() {
+      const rows = await query(`SELECT data FROM settings WHERE key = $1`, [SETUP_KEY]);
+      return normalizeSetup(rows[0] ? parseJson(rows[0].data) : undefined);
+    },
+
+    async saveSetup(setup) {
+      const value = normalizeSetup(setup);
+      await query(
+        `INSERT INTO settings (key, data) VALUES ($1, $2::jsonb)
+         ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data`,
+        [SETUP_KEY, JSON.stringify(value)],
+      );
+      return value;
+    },
+
+    async getBrandImage(key) {
+      const rows = await query(`SELECT bytes, content_type, updated_at FROM brand_images WHERE key = $1`, [key]);
+      if (!rows[0]) return undefined;
+      const bytes = toBytes(rows[0].bytes);
+      return { bytes, contentType: sniffImageType(bytes) ?? "image/png", updatedAt: new Date(String(rows[0].updated_at)).toISOString() };
+    },
+
+    async saveBrandImage(key, image) {
+      await query(
+        `INSERT INTO brand_images (key, bytes, content_type, updated_at) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (key) DO UPDATE SET bytes = EXCLUDED.bytes, content_type = EXCLUDED.content_type, updated_at = EXCLUDED.updated_at`,
+        [key, Buffer.from(image.bytes.buffer, image.bytes.byteOffset, image.bytes.byteLength), image.contentType, image.updatedAt],
+      );
+    },
+
+    async listBrandImages() {
+      const rows = await query(`SELECT key, updated_at FROM brand_images`);
+      return Object.fromEntries(rows.map((r) => [String(r.key), new Date(String(r.updated_at)).toISOString()]));
     },
 
     async listPartners() {

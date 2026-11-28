@@ -8,6 +8,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { type ReactElement, createElement } from "react";
 import { type DocumentProps, Font, renderToBuffer } from "@react-pdf/renderer";
+import type { InvoiceCompany } from "@/config/company";
+import { DEFAULT_COMPANY_INFO } from "@/domain/companyInfo";
+import { invoiceCompany } from "@/domain/setup";
 import type { Invoice } from "@/domain/types";
 import { FONT_FAMILY, type PdfAssets, type TemplateProps } from "./common";
 import { DomesticInvoice } from "./DomesticInvoice";
@@ -52,10 +55,17 @@ function loadAssets(): PdfAssets {
   return cachedAssets;
 }
 
-export async function renderInvoicePdf(invoice: Invoice): Promise<Buffer> {
+/** The issuing company and its logo; without them the `config/company` fallbacks and the bundled logo print. */
+export interface InvoiceBrand {
+  company?: InvoiceCompany;
+  logo?: PdfAssets["logo"];
+}
+
+export async function renderInvoicePdf(invoice: Invoice, brand: InvoiceBrand = {}): Promise<Buffer> {
   fontsReady ??= loadFonts();
   await fontsReady;
-  const props: TemplateProps = { invoice, assets: loadAssets() };
+  const assets = brand.logo ? { logo: brand.logo } : loadAssets();
+  const props: TemplateProps = { invoice, assets, company: brand.company ?? invoiceCompany(DEFAULT_COMPANY_INFO) };
   const Template = invoice.kind === "inostrana" ? ForeignInvoice : DomesticInvoice;
   // Each template's root element is a <Document>, which renderToBuffer expects.
   const element = createElement(Template, props) as unknown as ReactElement<DocumentProps>;

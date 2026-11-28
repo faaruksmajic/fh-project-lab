@@ -24,6 +24,7 @@ import { err, ok } from "@/domain/types";
 import { invoiceInputSchema, type InvoiceInput, type InvoiceInputRaw } from "@/domain/validation";
 import { invoicePdfFileName } from "@/pdf/filename";
 import { renderInvoicePdf } from "@/pdf/render";
+import { invoiceBrand } from "./brand";
 import { StoreError, type Store } from "@/store/types";
 import { fieldErrorsOf, notFound, validationError, type ServiceError } from "./errors";
 
@@ -52,7 +53,7 @@ const EMPTY_REGISTER: ServiceError = {
 function resolve(deps: InvoiceDeps) {
   return {
     store: deps.store,
-    renderPdf: deps.renderPdf ?? ((invoice) => renderInvoicePdf(invoice)),
+    renderPdf: deps.renderPdf ?? (async (invoice) => renderInvoicePdf(invoice, await invoiceBrand(deps.store))),
     now: deps.now ?? (() => new Date()),
     newId: deps.newId ?? (() => crypto.randomUUID()),
   };

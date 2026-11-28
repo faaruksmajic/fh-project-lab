@@ -169,4 +169,12 @@ describe("renderInvoicePdf", () => {
     const text = await textOf(await renderInvoicePdf(domesticInvoice()));
     expect(text).not.toMatch(/PREGLED|nije kreiran|not issued/i);
   });
+
+  it("prints the company and logo it is given", async () => {
+    const text = await textOf(
+      await renderInvoicePdf(domesticInvoice(), { company: { ...company, legalName: "Test Lab d.o.o.", shortName: "Test Lab", bankAccount: "1234567890" } }),
+    );
+    expect(text).toContain("Test Lab nije u PDV sistemu");
+    expect(text).toContain("Žiro račun broj 1234567890");
+  });
 });

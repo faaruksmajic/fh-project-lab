@@ -10,6 +10,7 @@ import type { Contract, ContractPerson } from "@/domain/contracts";
 import type { PersonDocument } from "@/domain/documents";
 import { monthOf, sortEntries, type AgentToken, type TimeEntry, type TimesheetSettings } from "@/domain/timesheet";
 import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from "@/domain/settings";
+import { normalizeSetup, type BrandImage, type BrandImageKey, type SetupState } from "@/domain/setup";
 import type { Client, Invoice } from "@/domain/types";
 import type { User } from "@/domain/users";
 import { pdfUrl, StoreError, type Store, type UploadedPdf, type UploadPdfInput } from "./types";
@@ -26,6 +27,8 @@ interface MemoryState {
   pdfs: Map<string, StoredPdf>;
   settings?: Settings;
   companyInfo?: CompanyInfo;
+  setup?: SetupState;
+  brandImages: Map<BrandImageKey, BrandImage>;
   partners: Map<string, Partner>;
   entries: Map<string, PartnerEntry>;
   contractPeople: Map<string, ContractPerson>;
@@ -60,6 +63,7 @@ const state: MemoryState = (globalState[STATE_KEY] ??= {
   timesheetSettings: new Map(),
   agentTokens: new Map(),
   users: new Map(),
+  brandImages: new Map(),
   activity: [],
 });
 // State created by an older build of the dev server lacks the newer maps.
@@ -74,6 +78,7 @@ state.timeEntries ??= new Map();
 state.timesheetSettings ??= new Map();
 state.agentTokens ??= new Map();
 state.users ??= new Map();
+state.brandImages ??= new Map();
 state.activity ??= [];
 
 const clone = <T>(value: T): T => structuredClone(value);
@@ -84,6 +89,8 @@ export function resetMemoryStore(): void {
   state.pdfs.clear();
   state.settings = undefined;
   state.companyInfo = undefined;
+  state.setup = undefined;
+  state.brandImages.clear();
   state.partners.clear();
   state.entries.clear();
   state.contractPeople.clear();
@@ -187,6 +194,28 @@ export function createMemoryStore(): Store {
     async saveCompanyInfo(info) {
       state.companyInfo = normalizeCompanyInfo(info);
       return clone(state.companyInfo);
+    },
+
+    async getSetup() {
+      return normalizeSetup(state.setup);
+    },
+
+    async saveSetup(setup) {
+      state.setup = normalizeSetup(setup);
+      return clone(state.setup);
+    },
+
+    async getBrandImage(key) {
+      const image = state.brandImages.get(key);
+      return image && { ...image, bytes: new Uint8Array(image.bytes) };
+    },
+
+    async saveBrandImage(key, image) {
+      state.brandImages.set(key, { ...image, bytes: new Uint8Array(image.bytes) });
+    },
+
+    async listBrandImages() {
+      return Object.fromEntries([...state.brandImages].map(([k, v]) => [k, v.updatedAt]));
     },
 
     async listPartners() {

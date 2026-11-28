@@ -138,10 +138,47 @@ function Icon({ name, className }: { name: string; className?: string }) {
 }
 
 /** The logo, linking home; `compact` is the small top bar on phones. */
-function Brand({ compact, href }: { compact?: boolean; href: string }) {
+function Brand({ compact, href, logoSrc }: { compact?: boolean; href: string; logoSrc?: string }) {
   return (
     <Link href={href} className="flex items-center rounded-md py-1 pr-1" aria-label="Početna">
-      <Logo className={compact ? "h-7" : "h-9"} priority />
+      <Logo className={compact ? "h-7" : "h-9"} priority src={logoSrc} />
+    </Link>
+  );
+}
+
+/** Podešavanje firme progress; set only while steps are left and the user may fill them in. */
+export type SetupBadge = { finished: number; total: number; /** Titles of the steps still to do. */ remaining: string[] };
+
+/** The setup checklist entry at the top of the menu, until every step is done or skipped. */
+function SetupCard({ setup, active, large }: { setup: SetupBadge; active: boolean; large?: boolean }) {
+  const left = setup.total - setup.finished;
+  return (
+    <Link
+      href="/podesavanje"
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "block rounded-xl bg-white ring-1 ring-inset transition-colors",
+        active ? "ring-brand-500/50" : "ring-black/[0.06] hover:ring-brand-500/40",
+        large ? "rounded-2xl px-4 py-3.5 shadow-card" : "px-3 py-2.5",
+      )}
+    >
+      <span className="flex items-center gap-2">
+        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-brand-700 text-white">
+          <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M10 5v10M5 10h10" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span className={cn("flex-1 font-semibold text-slate-900", large ? "text-[17px]" : "text-[13px]")}>Podešavanje firme</span>
+        <span className={cn("tabular-nums text-slate-500", large ? "text-[15px]" : "text-xs")}>
+          {setup.finished}/{setup.total}
+        </span>
+      </span>
+      <span className="mt-2 block h-1 overflow-hidden rounded-full bg-black/[0.06]" aria-hidden="true">
+        <span className="block h-full rounded-full bg-brand-700" style={{ width: `${(setup.finished / setup.total) * 100}%` }} />
+      </span>
+      <span className={cn("mt-1.5 block text-slate-500", large ? "text-[13px]" : "text-[11.5px]")}>
+        {left === 1 ? "Ostao je 1 korak" : `Ostalo je ${left} koraka`}: {setup.remaining.join(", ").toLocaleLowerCase("bs")}
+      </span>
     </Link>
   );
 }
@@ -208,9 +245,14 @@ const chevron = (
 export function Nav({
   signOutAction,
   user,
+  setup,
+  logoSrc,
   children,
 }: {
   signOutAction: () => Promise<void>;
+  setup?: SetupBadge;
+  /** The uploaded logo; the bundled one otherwise. */
+  logoSrc?: string;
   /** Undefined only where the frame is not shown (sign-in) or the session just ended. */
   user?: PublicUser;
   children: ReactNode;
@@ -301,7 +343,13 @@ export function Nav({
         </Link>
       )}
 
-      <nav aria-label="Glavna navigacija" className={cn("space-y-6", canInvoice && "mt-6")}>
+      {setup && (
+        <div className="mt-4">
+          <SetupCard setup={setup} active={pathname === "/podesavanje"} large />
+        </div>
+      )}
+
+      <nav aria-label="Glavna navigacija" className={cn("space-y-6", (canInvoice || setup) && "mt-6")}>
         {sections.map((section, i) => (
           <div key={section.title ?? i}>
             {section.title && <p className="mb-1.5 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-slate-500">{section.title}</p>}
@@ -363,10 +411,15 @@ export function Nav({
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-black/[0.06] bg-[#ececee]/80 backdrop-blur-2xl backdrop-saturate-150 lg:flex">
         <div className="flex h-16 items-center px-5 pt-2">
-          <Brand href={home} />
+          <Brand href={home} logoSrc={logoSrc} />
         </div>
         {newInvoice && <div className="px-4 pb-2 pt-3">{newInvoice}</div>}
         <nav aria-label="Glavna navigacija" className="flex-1 overflow-y-auto px-3 py-4">
+          {setup && (
+            <div className="mb-5">
+              <SetupCard setup={setup} active={pathname === "/podesavanje"} />
+            </div>
+          )}
           {navList}
         </nav>
         <div className="border-t border-black/[0.06] p-2">
@@ -381,7 +434,7 @@ export function Nav({
         )}
       >
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
-          <Brand compact href={home} />
+          <Brand compact href={home} logoSrc={logoSrc} />
           <div className="ml-auto flex items-center">
             <Button variant="ghost" size="icon" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)} className="size-10 text-slate-800">
               <span className="sr-only">{open ? "Zatvori meni" : "Otvori meni"}</span>

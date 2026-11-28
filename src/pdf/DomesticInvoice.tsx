@@ -5,7 +5,7 @@
  * validity note, responsible person and the company footer.
  */
 import { Document, Page, Text, View } from "@react-pdf/renderer";
-import { company, domesticTexts } from "@/config/company";
+import { domesticTexts, domesticVatExemption } from "@/config/company";
 import {
   Footer,
   ItemsTable,
@@ -27,7 +27,7 @@ const COLUMN_LABELS = [
   "Ukupno sa PDV",
 ] as const;
 
-export function DomesticInvoice({ invoice, assets }: TemplateProps) {
+export function DomesticInvoice({ invoice, assets, company }: TemplateProps) {
   const { client, totals } = invoice;
   return (
     <Document title={`Račun ${invoice.number}`} author={company.legalName}>
@@ -74,7 +74,7 @@ export function DomesticInvoice({ invoice, assets }: TemplateProps) {
           ]}
         />
 
-        <Paragraph style={{ marginTop: 16 }}>“ {domesticTexts.vatExemption} “</Paragraph>
+        <Paragraph style={{ marginTop: 16 }}>“ {domesticVatExemption(company)} “</Paragraph>
 
         <View style={{ marginTop: 40 }}>
           <Paragraph>Rok plaćanja {invoice.paymentTermDays} dana.</Paragraph>
@@ -89,7 +89,7 @@ export function DomesticInvoice({ invoice, assets }: TemplateProps) {
           <Paragraph>{company.responsiblePerson}</Paragraph>
         </View>
 
-        <Footer />
+        <Footer company={company} />
       </Page>
     </Document>
   );

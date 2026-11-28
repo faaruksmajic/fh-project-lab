@@ -10,6 +10,7 @@ import type { CompanyInfo } from "@/domain/companyInfo";
 import type { Contract, ContractPerson } from "@/domain/contracts";
 import type { PersonDocument } from "@/domain/documents";
 import type { Settings } from "@/domain/settings";
+import type { BrandImage, BrandImageKey, SetupState } from "@/domain/setup";
 import type { AgentToken, TimeEntry, TimesheetSettings } from "@/domain/timesheet";
 import type { Client, Invoice } from "@/domain/types";
 import type { User } from "@/domain/users";
@@ -71,6 +72,15 @@ export interface Store {
   /** Info firme; defaults when nothing has been saved yet. */
   getCompanyInfo(): Promise<CompanyInfo>;
   saveCompanyInfo(info: CompanyInfo): Promise<CompanyInfo>;
+
+  /** Podešavanje firme: which steps are done or skipped; nothing marked when nothing was saved. */
+  getSetup(): Promise<SetupState>;
+  saveSetup(state: SetupState): Promise<SetupState>;
+  /** Uploaded logo, stamp and signature; undefined while the placeholder is in use. */
+  getBrandImage(key: BrandImageKey): Promise<BrandImage | undefined>;
+  saveBrandImage(key: BrandImageKey, image: BrandImage): Promise<void>;
+  /** When each uploaded image last changed, without the bytes. */
+  listBrandImages(): Promise<Partial<Record<BrandImageKey, string>>>;
 
   /** Obračun sa partnerima: partners sharing in the income, and their hand-entered amounts. */
   listPartners(): Promise<Partner[]>;

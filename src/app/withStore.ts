@@ -123,9 +123,9 @@ export async function storeForRequest(): Promise<Store> {
   return (await open()).store;
 }
 
-/** Like `storeForRequest`, with the signed-in user too. */
-export async function signedForRequest(): Promise<Signed> {
-  return open();
+/** Like `storeForRequest`, with the signed-in user too; `rule` overrides the check by path. */
+export async function signedForRequest(rule?: PathRule): Promise<Signed> {
+  return open(rule);
 }
 
 /** A 401 or 403 for the session errors a route handler can meet; undefined for anything else. */
@@ -154,8 +154,13 @@ export async function signedForPage(rule?: PathRule): Promise<Signed> {
 
 /** The signed-in user for the app frame, or undefined (the sign-in page, an ended session). */
 export async function currentUser(): Promise<User | undefined> {
+  return (await currentSigned())?.user;
+}
+
+/** Like `currentUser`, with the store too, for what the app frame shows (logo, setup checklist). */
+export async function currentSigned(): Promise<Signed | undefined> {
   try {
-    return (await open("any")).user;
+    return await open("any");
   } catch {
     return undefined;
   }

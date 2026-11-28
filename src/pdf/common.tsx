@@ -7,19 +7,21 @@
 import { Image, Link, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/stylesheet";
 import type { ReactNode } from "react";
-import { company } from "@/config/company";
+import type { InvoiceCompany } from "@/config/company";
 import { formatMoney, lineAmounts } from "@/domain/money";
 import type { Invoice, IsoDate } from "@/domain/types";
 
 export const FONT_FAMILY = "Arimo";
 
 export interface PdfAssets {
-  logo: { data: Buffer; format: "png" };
+  logo: { data: Buffer; format: "png" | "jpg" };
 }
 
 export interface TemplateProps {
   invoice: Invoice;
   assets: PdfAssets;
+  /** Who is invoicing: Info firme over the `config/company` fallbacks. */
+  company: InvoiceCompany;
 }
 
 export const GREY = "#dfdfdf";
@@ -164,7 +166,7 @@ export function TotalsBlock({ rows }: { rows: TotalsRow[] }) {
   );
 }
 
-export function Footer() {
+export function Footer({ company }: { company: InvoiceCompany }) {
   return (
     <View style={styles.footer} fixed>
       <Text>
