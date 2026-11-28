@@ -28,12 +28,13 @@ export function PageHeader({ title, eyebrow, description, meta, actions, crumbs,
       {crumbs && crumbs.length > 0 && <Breadcrumbs trail={crumbs} current={crumbLabel ?? (typeof title === "string" ? title : undefined)} />}
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-1">
         <div className="min-w-0">
-          {eyebrow && <p className="mb-1 text-[13px] font-medium text-slate-500">{eyebrow}</p>}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.025em] text-slate-900 sm:text-[2.125rem]">{title}</h1>
+            <h1 className="text-[1.625rem] font-bold leading-tight tracking-[-0.02em] text-slate-900 sm:text-[1.875rem]">{title}</h1>
             {meta}
           </div>
-          {description && <p className={cn("mt-1.5 max-w-2xl text-[15px] leading-relaxed text-slate-500")}>{description}</p>}
+          {/* What kind of page this is (or the date) follows the title as quiet context, never as a label above it. */}
+          {eyebrow && <p className="mt-1 text-[15px] font-medium text-slate-500">{eyebrow}</p>}
+          {description && <p className={cn("mt-1 max-w-2xl text-[15px] leading-relaxed text-slate-500")}>{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </header>

@@ -38,7 +38,7 @@ export function ActivityFeed({ events, compact }: { events: ActivityEvent[]; com
                 <span
                   aria-hidden="true"
                   title={e.actor?.name}
-                  className="mt-px flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600"
+                  className="mt-px flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600"
                 >
                   {e.actor ? initials(e.actor.name) : "–"}
                 </span>

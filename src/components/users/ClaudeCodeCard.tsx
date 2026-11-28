@@ -26,7 +26,7 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="relative">
-      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-slate-900 p-4 pr-24 font-mono text-[12.5px] leading-relaxed text-slate-100">{text}</pre>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-slate-900 p-4 pr-24 font-mono text-xs leading-relaxed text-slate-100">{text}</pre>
       <Button
         size="sm"
         className="absolute right-2 top-2"
@@ -69,13 +69,13 @@ export function ClaudeCodeCard({ tokens, mcpUrl }: { tokens: TokenRow[]; mcpUrl:
               <p className="font-medium text-slate-800">Zatim:</p>
               <ol className="mt-1 list-decimal space-y-1 pl-5">
                 <li>
-                  Pokreni <code className="rounded bg-slate-100 px-1 py-0.5 text-[12.5px]">claude</code> (u bilo kojem folderu).
+                  Pokreni <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">claude</code> (u bilo kojem folderu).
                 </li>
                 <li>
                   Napiši npr. „upiši mi u sihtericu danas 6 sati: Daily Standup (10:30), testiranje onboardinga“ ili „pokaži mi sihtericu za ovaj mjesec“.
                 </li>
                 <li>
-                  Provjera veze: <code className="rounded bg-slate-100 px-1 py-0.5 text-[12.5px]">claude mcp list</code> treba pokazati fh-sihterica ✓.
+                  Provjera veze: <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">claude mcp list</code> treba pokazati fh-sihterica ✓.
                 </li>
               </ol>
             </div>

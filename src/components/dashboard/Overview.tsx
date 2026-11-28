@@ -86,7 +86,7 @@ export function Overview({ view, filters, showPayment }: { view: DashboardView; 
   const best = view.chart.reduce((top, b) => (b.bamMinor > top.bamMinor ? b : top), view.chart[0]);
 
   return (
-    <section aria-label="Pregled" className="grid overflow-hidden rounded-[22px] bg-white shadow-card lg:grid-cols-[minmax(0,1fr)_320px]">
+    <section aria-label="Pregled" className="grid overflow-hidden rounded-xl bg-white shadow-card lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 p-5 sm:p-7">
         <p className="text-[13px] font-medium text-slate-500">Fakturisano · {yearLabel}</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
@@ -111,7 +111,7 @@ export function Overview({ view, filters, showPayment }: { view: DashboardView; 
             const current = b.key === currentKey;
             return (
               <div key={b.key} role="listitem" className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-                <span className="pointer-events-none absolute -top-7 z-10 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white shadow-pop group-hover:block">
+                <span className="pointer-events-none absolute -top-7 z-10 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-pop group-hover:block">
                   {b.title}: {groupedMoney(b.bamMinor)} BAM · {fakturaCount(b.count)}
                 </span>
                 <span className="sr-only">
@@ -126,7 +126,7 @@ export function Overview({ view, filters, showPayment }: { view: DashboardView; 
                     style={{ height: b.bamMinor === 0 ? "4px" : `max(6px, ${pct}%)` }}
                   />
                 </div>
-                <span className={cn("text-[11px] font-medium", current ? "text-slate-900" : "text-slate-400")}>{b.label}</span>
+                <span className={cn("text-xs font-medium", current ? "text-slate-900" : "text-slate-400")}>{b.label}</span>
               </div>
             );
           })}

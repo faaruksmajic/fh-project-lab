@@ -127,7 +127,7 @@ export function DashboardFilters({
         <input type="checkbox" name="bezbf" value="1" defaultChecked={values.bezbf} className="peer sr-only" />
         <span
           className={cn(
-            "inline-flex h-9 cursor-pointer select-none items-center rounded-full border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-[background-color,border-color,color,transform] duration-150 ease-out",
+            "inline-flex h-9 cursor-pointer select-none items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-[background-color,border-color,color,transform] duration-150 ease-out",
             "hover:border-slate-400 active:scale-[0.97] motion-reduce:active:scale-100",
             "peer-checked:border-brand-700 peer-checked:bg-brand-700 peer-checked:text-white",
             "peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-1",

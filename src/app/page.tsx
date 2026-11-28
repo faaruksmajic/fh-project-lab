@@ -4,6 +4,7 @@ import { InvoiceList } from "@/components/dashboard/InvoiceList";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { buildDashboard, paymentParamOf, parseDashboardFilters } from "@/services/dashboard";
 import { storeForPage } from "@/app/withStore";
 
@@ -51,24 +52,21 @@ export default async function Home({ searchParams }: Props) {
   };
 
   return (
-    <Page className="space-y-8">
-      {/* Large title on the canvas; the overview card below carries the numbers. */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[13px] font-medium text-slate-500">
-            {new Intl.DateTimeFormat("bs-BA", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
-          </p>
-          <h1 className="mt-0.5 text-[1.75rem] font-bold leading-tight tracking-[-0.025em] text-slate-900 sm:text-[2.125rem]">FH Project Lab</h1>
-        </div>
-        {!view.registerEmpty && (
-          <ButtonLink href="/fakture/nova" variant="primary" size="lg">
-            <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M10 4v12M4 10h12" strokeLinecap="round" />
-            </svg>
-            Nova faktura
-          </ButtonLink>
-        )}
-      </header>
+    <Page>
+      <PageHeader
+        title="Fakture"
+        description="Evidencija izdatih faktura, plaćanja i fiskalnih računa."
+        actions={
+          !view.registerEmpty && (
+            <ButtonLink href="/fakture/nova" variant="primary">
+              <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M10 4v12M4 10h12" strokeLinecap="round" />
+              </svg>
+              Nova faktura
+            </ButtonLink>
+          )
+        }
+      />
 
       {view.registerEmpty ? (
         <EmptyRegister />

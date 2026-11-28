@@ -8,7 +8,7 @@ import { cn } from "./cn";
  */
 export function TableContainer({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("relative overflow-x-auto rounded-2xl bg-white shadow-card", className)} {...rest}>
+    <div className={cn("relative overflow-x-auto rounded-xl bg-white shadow-card", className)} {...rest}>
       {children}
     </div>
   );
@@ -36,7 +36,7 @@ export function Table({ className, stacked, children, ...rest }: HTMLAttributes<
 
 export function THead({ className, children, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
-    <thead className={cn("bg-slate-50", className)} {...rest}>
+    <thead className={cn(className)} {...rest}>
       {children}
     </thead>
   );
@@ -44,7 +44,7 @@ export function THead({ className, children, ...rest }: HTMLAttributes<HTMLTable
 
 export function TBody({ className, children, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
-    <tbody className={cn("divide-y divide-slate-100", className)} {...rest}>
+    <tbody className={cn("divide-y divide-slate-100 [&>tr]:transition-colors [&>tr:hover]:bg-brand-50/60", className)} {...rest}>
       {children}
     </tbody>
   );
@@ -60,7 +60,7 @@ export function Th({ className, numeric, children, ...rest }: ThHTMLAttributes<H
     <th
       scope="col"
       className={cn(
-        "whitespace-nowrap border-b border-slate-200 px-4 py-2.5 text-left text-xs font-medium text-slate-500",
+        "whitespace-nowrap border-b border-slate-100 px-4 py-3 text-left text-[13px] font-medium text-slate-500",
         numeric && "text-right",
         className,
       )}

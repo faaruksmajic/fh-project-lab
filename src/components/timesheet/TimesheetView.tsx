@@ -200,7 +200,7 @@ function EntryRow({
           />
           {values.date && <span className={cn("w-7 shrink-0 text-xs", weekend ? "text-warning-800" : "text-slate-400")}>{weekdayShort(values.date)}</span>}
         </div>
-        {outside && <p className="px-2 text-[11px] text-warning-800">Prelazi u {monthLabel(values.date.slice(0, 7))}</p>}
+        {outside && <p className="px-2 text-xs text-warning-800">Prelazi u {monthLabel(values.date.slice(0, 7))}</p>}
       </td>
       <td className="w-24 px-1 py-1">
         <input

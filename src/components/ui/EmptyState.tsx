@@ -17,7 +17,7 @@ export function EmptyState({ title, description, action, icon, compact, classNam
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-2xl bg-white text-center shadow-card",
+        "flex flex-col items-center rounded-xl bg-white text-center shadow-card",
         compact ? "px-6 py-10" : "px-6 py-16",
         className,
       )}

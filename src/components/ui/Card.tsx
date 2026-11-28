@@ -20,10 +20,10 @@ interface CardHeaderProps {
 
 export function CardHeader({ title, description, actions, className, as: Heading = "h2" }: CardHeaderProps) {
   return (
-    <div className={cn("flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] px-5 py-4", className)}>
+    <div className={cn("flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4", className)}>
       <div className="min-w-0">
-        <Heading className="text-[15px] font-semibold tracking-[-0.01em] text-slate-900">{title}</Heading>
-        {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{description}</p>}
+        <Heading className="text-base font-semibold text-slate-900">{title}</Heading>
+        {description && <p className="mt-0.5 text-sm leading-relaxed text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </div>
@@ -41,7 +41,7 @@ export function CardBody({ className, children, ...rest }: HTMLAttributes<HTMLDi
 export function CardFooter({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-wrap items-center gap-3 rounded-b-lg border-t border-slate-200 bg-slate-50 px-5 py-3", className)}
+      className={cn("flex flex-wrap items-center gap-3 rounded-b-2xl border-t border-slate-200 bg-slate-50/70 px-5 py-3", className)}
       {...rest}
     >
       {children}

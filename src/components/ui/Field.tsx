@@ -8,18 +8,18 @@ import type {
 import { cn } from "./cn";
 
 const control =
-  "block w-full rounded-[10px] border border-black/[0.1] bg-white px-3 text-sm text-slate-900 " +
-  "placeholder:text-slate-400 transition-[border-color,box-shadow] hover:border-black/[0.18] " +
-  "focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 " +
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 md:text-sm " +
+  "placeholder:text-slate-400 transition-[border-color,box-shadow] hover:border-slate-400 " +
+  "focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/20 " +
   "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 " +
   "aria-invalid:border-danger-600 aria-invalid:focus:ring-danger-600/20";
 
 // `:read-only` also matches <select>, so the read-only look is limited to text controls.
 const readOnly = "read-only:bg-slate-50 read-only:text-slate-500 read-only:hover:border-slate-300";
 
-export const inputClasses = cn(control, readOnly, "h-9");
-export const selectClasses = cn(control, "select-chevron h-9 cursor-pointer appearance-none pr-9");
-export const textareaClasses = cn(control, readOnly, "min-h-9 py-2 leading-relaxed");
+export const inputClasses = cn(control, readOnly, "h-10");
+export const selectClasses = cn(control, "select-chevron h-10 cursor-pointer appearance-none pr-9");
+export const textareaClasses = cn(control, readOnly, "min-h-10 py-2 leading-relaxed");
 
 export function Label({ className, children, ...rest }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (

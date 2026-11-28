@@ -6,22 +6,22 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 " +
+  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer rounded-lg font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 " +
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900",
-  secondary: "bg-black/[0.055] text-slate-900 hover:bg-black/[0.08] active:bg-black/[0.11]",
-  ghost: "text-brand-700 hover:bg-black/[0.05] active:bg-black/[0.08]",
+  primary: "bg-brand-600 text-white shadow-[inset_0_1px_0_oklch(1_0_0/0.14),0_1px_2px_oklch(0.3_0.1_283/0.3)] hover:bg-brand-700 active:bg-brand-800",
+  secondary: "bg-white text-slate-800 shadow-card hover:shadow-card-hover hover:text-slate-900 active:bg-slate-50",
+  ghost: "text-brand-600 hover:bg-brand-50 active:bg-brand-100",
   danger: "bg-danger-600 text-white hover:bg-danger-700 active:bg-danger-800",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-[13px]",
-  md: "h-9 px-4 text-sm",
+  sm: "h-9 px-3 text-sm",
+  md: "h-10 px-4 text-sm",
   lg: "h-11 px-5 text-[15px]",
   /** Square, for a button that shows only an icon. */
-  icon: "size-9 text-sm",
+  icon: "size-10 text-sm",
 };
 
 export function buttonClasses(variant: ButtonVariant = "secondary", size: ButtonSize = "md", extra?: string): string {

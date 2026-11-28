@@ -482,7 +482,7 @@ export function ContractsView({
                 Kreiraj ugovor
                 <span
                   id="kreiraj-uskoro"
-                  className="rounded-full bg-black/[0.06] px-1.5 py-0.5 text-[11px] font-medium text-slate-600"
+                  className="rounded-full bg-black/[0.06] px-1.5 py-0.5 text-xs font-medium text-slate-600"
                 >
                   Uskoro
                 </span>

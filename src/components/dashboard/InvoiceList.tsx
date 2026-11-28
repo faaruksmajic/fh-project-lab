@@ -105,7 +105,7 @@ export function InvoiceList({ rows, showPayment, showHandedOver }: { rows: Invoi
                         </>
                       )}
                       {/* On phones the pills sit under the name; on wider screens they get their own column. */}
-                      <span className="flex flex-wrap gap-1.5 md:hidden">
+                      <span className="flex flex-wrap gap-x-3 gap-y-1 md:hidden">
                         {inv.state !== "Poslana" && <StateBadge state={inv.state} />}
                         {showPayment && !storno && inv.paymentStatus !== "Plaćena" && <PaymentBadge status={inv.paymentStatus} />}
                         {noBf && <MissingBfBadge />}
@@ -117,7 +117,7 @@ export function InvoiceList({ rows, showPayment, showHandedOver }: { rows: Invoi
                       </span>
                     </p>
                   </div>
-                  <div className="hidden w-56 shrink-0 flex-wrap justify-end gap-1.5 md:flex">
+                  <div className="hidden w-56 shrink-0 flex-wrap justify-end gap-x-4 gap-y-1 md:flex">
                     <StateBadge state={inv.state} />
                     {showPayment && !storno && <PaymentBadge status={inv.paymentStatus} />}
                     {noBf && <MissingBfBadge />}

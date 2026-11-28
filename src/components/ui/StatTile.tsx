@@ -12,27 +12,37 @@ interface StatTileProps {
   /** Optional breakdown rows under the value (label/value pairs). */
   rows?: Array<{ label: string; value: string }>;
   className?: string;
+  /** Tinted hero surface: money in (mint) or money still owed (peach). */
+  tone?: "plain" | "mint" | "peach";
 }
 
 /**
  * Headline number. The value uses proportional figures (large standalone
  * numbers); only the breakdown rows align as a column with tabular figures.
  */
-export function StatTile({ label, value, unit, note, rows, className }: StatTileProps) {
+export function StatTile({ label, value, unit, note, rows, className, tone = "plain" }: StatTileProps) {
   return (
-    <div className={cn("min-w-0 rounded-2xl bg-white px-4 py-3.5 shadow-card sm:px-5 sm:py-4", className)}>
-      <p className="text-[13px] font-medium text-slate-600">{label}</p>
-      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
-        <span className="text-xl font-semibold leading-none tracking-tight text-slate-900 sm:text-[1.75rem]">{value}</span>
+    <div
+      className={cn(
+        "min-w-0 rounded-2xl px-5 py-4 sm:px-6 sm:py-5",
+        tone === "mint" && "bg-mint-50 shadow-[0_0_0_1px_oklch(0.6_0.1_162/0.14)]",
+        tone === "peach" && "bg-peach-50 shadow-[0_0_0_1px_oklch(0.6_0.1_45/0.14)]",
+        tone === "plain" && "bg-white shadow-card",
+        className,
+      )}
+    >
+      <p className="text-sm font-medium text-slate-600">{label}</p>
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+        <span className="tnum text-[1.625rem] font-bold leading-none tracking-[-0.02em] text-slate-900 sm:text-[2.125rem]">{value}</span>
         {/* The literal space keeps "1234,56 BAM" as one phrase for assistive tech and text matching. */}
         {unit && (
           <>
             {" "}
-            <span className="text-sm font-medium text-slate-500">{unit}</span>
+            <span className="text-sm font-semibold text-slate-500">{unit}</span>
           </>
         )}
       </p>
-      {note && <p className="mt-1.5 text-xs text-slate-500">{note}</p>}
+      {note && <p className="mt-2 text-[13px] text-slate-600">{note}</p>}
       {rows && rows.length > 0 && (
         <dl className="mt-3 divide-y divide-slate-100 border-t border-slate-100 text-sm">
           {rows.map((r) => (

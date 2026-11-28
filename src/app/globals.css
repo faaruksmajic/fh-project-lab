@@ -1,62 +1,75 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Apple-like: the system font (SF on Apple devices), a light
- * grey canvas with white surfaces that float on soft shadows instead of
- * borders, and generous radii. The neutral scale is Tailwind's slate; the
- * single accent is the company logo blue (#0B3D91). Status tones are reserved
- * for state (success / warning / danger) and never used decoratively.
+ * Design tokens, after the UI8 reference "Go Expenses" (finance & invoicing
+ * kit): a white canvas beside a soft grey sidebar, a periwinkle accent, cards
+ * lifted by layered translucent shadows instead of borders, and tinted hero
+ * surfaces for the headline money figures. One family (Plus Jakarta Sans),
+ * tabular figures for every number. Colors are OKLCH; each ramp keeps one hue.
+ * Status tones are reserved for state and never used decoratively.
  */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --color-brand-50: #eef3fc;
-  --color-brand-100: #dbe5f8;
-  --color-brand-200: #b9ccf0;
-  --color-brand-300: #8ba9e3;
-  --color-brand-400: #5b82d1;
-  --color-brand-500: #2f5fbd;
-  --color-brand-600: #1a4ba6;
-  --color-brand-700: #0b3d91;
-  --color-brand-800: #0a3178;
-  --color-brand-900: #0a2a61;
+  /* Nothing in the product is set below 13px (captions); controls are 14px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
 
-  --color-success-50: #ecfdf5;
-  --color-success-100: #d1fae5;
-  --color-success-600: #059669;
-  --color-success-700: #047857;
-  --color-success-800: #065f46;
+  --color-brand-50: oklch(0.97 0.014 283);
+  --color-brand-100: oklch(0.935 0.033 283);
+  --color-brand-200: oklch(0.88 0.065 283);
+  --color-brand-300: oklch(0.8 0.108 283);
+  --color-brand-400: oklch(0.7 0.155 283);
+  --color-brand-500: oklch(0.6 0.19 283);
+  --color-brand-600: oklch(0.53 0.2 283);
+  --color-brand-700: oklch(0.46 0.185 283);
+  --color-brand-800: oklch(0.39 0.15 283);
+  --color-brand-900: oklch(0.31 0.105 283);
 
-  --color-warning-50: #fffbeb;
-  --color-warning-100: #fef3c7;
-  --color-warning-200: #fde68a;
-  --color-warning-700: #b45309;
-  --color-warning-800: #92400e;
+  /* Tinted hero surfaces: money in (mint) and money still owed (peach). */
+  --color-mint-50: oklch(0.975 0.024 162);
+  --color-mint-100: oklch(0.945 0.05 162);
+  --color-peach-50: oklch(0.975 0.02 45);
+  --color-peach-100: oklch(0.945 0.042 45);
 
-  --color-danger-50: #fef2f2;
-  --color-danger-100: #fee2e2;
-  --color-danger-200: #fecaca;
-  --color-danger-600: #dc2626;
-  --color-danger-700: #b91c1c;
-  --color-danger-800: #991b1b;
+  --color-success-50: oklch(0.979 0.021 166.113);
+  --color-success-100: oklch(0.95 0.052 163.051);
+  --color-success-600: oklch(0.596 0.145 163.225);
+  --color-success-700: oklch(0.508 0.118 165.612);
+  --color-success-800: oklch(0.432 0.095 166.913);
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
-  --radius-2xl: 1.375rem;
+  --color-warning-50: oklch(0.987 0.022 95.277);
+  --color-warning-100: oklch(0.962 0.059 95.617);
+  --color-warning-200: oklch(0.924 0.12 95.746);
+  --color-warning-700: oklch(0.555 0.163 48.998);
+  --color-warning-800: oklch(0.473 0.137 46.201);
 
-  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.03), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
-  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.04), 0 12px 32px -8px rgb(0 0 0 / 0.18);
-  --shadow-dialog: 0 0 0 1px rgb(0 0 0 / 0.05), 0 32px 64px -16px rgb(0 0 0 / 0.3);
+  --color-danger-50: oklch(0.971 0.013 17.38);
+  --color-danger-100: oklch(0.936 0.032 17.717);
+  --color-danger-200: oklch(0.885 0.062 18.334);
+  --color-danger-600: oklch(0.577 0.245 27.325);
+  --color-danger-700: oklch(0.505 0.213 27.518);
+  --color-danger-800: oklch(0.444 0.177 26.899);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+
+  --shadow-card: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.05), 0 4px 10px -4px oklch(0 0 0 / 0.05);
+  --shadow-card-hover: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 3px oklch(0 0 0 / 0.07), 0 6px 14px -4px oklch(0 0 0 / 0.08);
+  --shadow-pop: 0 0 0 1px oklch(0 0 0 / 0.07), 0 2px 4px oklch(0 0 0 / 0.04), 0 12px 28px -8px oklch(0.25 0.03 283 / 0.22);
+  --shadow-dialog: 0 0 0 1px oklch(0 0 0 / 0.07), 0 28px 56px -16px oklch(0.25 0.03 283 / 0.32);
 }
 
 /* Semantic aliases used by the primitives. */
 :root {
-  --surface: #ffffff;
-  --canvas: #f5f5f7;
-  --border: var(--color-slate-200);
+  --surface: oklch(1 0 0);
+  --canvas: oklch(1 0 0);
+  --sidebar: oklch(0.978 0.005 283);
+  --border: oklch(0 0 0 / 0.08);
   --text: var(--color-slate-900);
   --text-muted: var(--color-slate-500);
   --ring: var(--color-brand-500);
@@ -65,6 +78,38 @@
 @layer base {
   html {
     color-scheme: light;
+    font-synthesis: none;
+    /* Thin overlay scrollbars instead of the browser's grey gutter. */
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.5 0 0 / 0.35) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.5 0 0 / 0.35);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: oklch(0.5 0 0 / 0.55);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   body {
@@ -73,7 +118,6 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.006em;
     text-rendering: optimizeLegibility;
   }
 
@@ -89,7 +133,7 @@
   }
 
   dialog::backdrop {
-    background: rgb(15 23 42 / 0.45);
+    background: oklch(0.2 0.03 283 / 0.45);
   }
 }
 
@@ -105,10 +149,10 @@
   }
 }
 
+/* Numbers line up like a ledger: tabular lining figures. */
 @utility tnum {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
-
 /* Chevron for native selects (the native arrow is removed by appearance-none). */
 @utility select-chevron {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");

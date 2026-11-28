@@ -157,26 +157,21 @@ function SetupCard({ setup, active, large }: { setup: SetupBadge; active: boolea
       href="/podesavanje"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "block rounded-xl bg-white ring-1 ring-inset transition-colors",
-        active ? "ring-brand-500/50" : "ring-black/[0.06] hover:ring-brand-500/40",
-        large ? "rounded-2xl px-4 py-3.5 shadow-card" : "px-3 py-2.5",
+        "block bg-white shadow-card transition-shadow hover:shadow-card-hover",
+        large ? "rounded-2xl px-4 py-3.5" : "rounded-xl px-3.5 py-3",
+        active && "ring-2 ring-brand-500/40",
       )}
     >
-      <span className="flex items-center gap-2">
-        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-brand-700 text-white">
-          <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M10 5v10M5 10h10" strokeLinecap="round" />
-          </svg>
-        </span>
-        <span className={cn("flex-1 font-semibold text-slate-900", large ? "text-[17px]" : "text-[13px]")}>Podešavanje firme</span>
-        <span className={cn("tabular-nums text-slate-500", large ? "text-[15px]" : "text-xs")}>
+      <span className="flex items-center justify-between gap-2">
+        <span className={cn("font-semibold text-slate-900", large ? "text-[17px]" : "text-sm")}>Podešavanje firme</span>
+        <span className={cn("tnum font-medium text-brand-600", large ? "text-[15px]" : "text-sm")}>
           {setup.finished}/{setup.total}
         </span>
       </span>
-      <span className="mt-2 block h-1 overflow-hidden rounded-full bg-black/[0.06]" aria-hidden="true">
-        <span className="block h-full rounded-full bg-brand-700" style={{ width: `${(setup.finished / setup.total) * 100}%` }} />
+      <span className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-brand-100" aria-hidden="true">
+        <span className="block h-full rounded-full bg-brand-500" style={{ width: `${(setup.finished / setup.total) * 100}%` }} />
       </span>
-      <span className={cn("mt-1.5 block text-slate-500", large ? "text-[13px]" : "text-[11.5px]")}>
+      <span className={cn("mt-2 block text-slate-500", large ? "text-[15px]" : "text-[13px] leading-snug")}>
         {left === 1 ? "Ostao je 1 korak" : `Ostalo je ${left} koraka`}: {setup.remaining.join(", ").toLocaleLowerCase("bs")}
       </span>
     </Link>
@@ -190,13 +185,13 @@ function ProfileMenu({ signOutAction, user }: { signOutAction: () => Promise<voi
       label="Profil"
       placement="top"
       widthClassName="w-56"
-      triggerClassName="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-black/[0.05]"
+      triggerClassName="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-black/[0.04]"
       trigger={
         <>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-700 text-[12px] font-semibold text-white">{initials(user.name)}</span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[13px] font-semibold text-brand-700">{initials(user.name)}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-semibold text-slate-900">{user.name}</span>
-            <span className="block truncate text-xs text-slate-500">{user.role === "admin" ? "Admin" : user.email}</span>
+            <span className="block truncate text-sm font-semibold text-slate-900">{user.name}</span>
+            <span className="block truncate text-[13px] text-slate-500">{user.role === "admin" ? "Admin" : user.email}</span>
           </span>
           <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
             <path d="m7 8 3-3 3 3M7 12l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
@@ -292,7 +287,7 @@ export function Nav({
     <div className="space-y-5">
       {sections.map((section, i) => (
         <div key={section.title ?? i}>
-          {section.title && <p className="mb-1 px-2.5 text-[11px] font-semibold text-slate-400">{section.title}</p>}
+          {section.title && <p className="mb-1.5 px-3 text-[13px] font-medium text-slate-400">{section.title}</p>}
           <ul className="space-y-0.5">
             {section.links.map((l) => {
               const active = isActive(l.href, l.exact);
@@ -302,11 +297,13 @@ export function Nav({
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors duration-100",
-                      active ? "bg-black/[0.07] font-semibold text-slate-900" : "font-medium text-slate-700 hover:bg-black/[0.04]",
+                      "flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150",
+                      active
+                        ? "bg-brand-500 font-semibold text-white shadow-[0_1px_2px_oklch(0.3_0.1_283/0.25)]"
+                        : "font-medium text-slate-600 hover:bg-black/[0.04] hover:text-slate-900",
                     )}
                   >
-                    <Icon name={l.icon} className={active ? "text-brand-700" : "text-brand-600/80"} />
+                    <Icon name={l.icon} className={active ? "text-white" : "text-slate-400"} />
                     {l.label}
                   </Link>
                 </li>
@@ -321,7 +318,7 @@ export function Nav({
   const newInvoice = canInvoice && (
     <Link
       href="/fakture/nova"
-      className="flex h-9 items-center justify-center gap-2 rounded-full bg-brand-700 px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-brand-800 active:scale-[0.97] motion-reduce:active:scale-100"
+      className="flex h-10 items-center justify-center gap-2 rounded-lg bg-white text-sm font-semibold text-brand-700 shadow-card transition-[box-shadow,transform] duration-150 hover:shadow-card-hover active:scale-[0.98] motion-reduce:active:scale-100"
     >
       <Icon name="create" className="size-4" />
       Nova faktura
@@ -331,7 +328,7 @@ export function Nav({
   const mobileSheet = (
     <div
       id="mobile-nav"
-      className="fixed inset-x-0 bottom-0 top-14 z-30 animate-[sheet-in_200ms_ease-out] overflow-y-auto overscroll-contain bg-[#f5f5f7] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
+      className="fixed inset-x-0 bottom-0 top-14 z-30 animate-[sheet-in_200ms_ease-out] overflow-y-auto overscroll-contain bg-[var(--canvas)] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
     >
       {canInvoice && (
         <Link
@@ -409,11 +406,11 @@ export function Nav({
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-black/[0.06] bg-[#ececee]/80 backdrop-blur-2xl backdrop-saturate-150 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--border)] bg-[var(--sidebar)] lg:flex">
         <div className="flex h-16 items-center px-5 pt-2">
           <Brand href={home} logoSrc={logoSrc} />
         </div>
-        {newInvoice && <div className="px-4 pb-2 pt-3">{newInvoice}</div>}
+        {newInvoice && <div className="px-4 pb-1 pt-4">{newInvoice}</div>}
         <nav aria-label="Glavna navigacija" className="flex-1 overflow-y-auto px-3 py-4">
           {setup && (
             <div className="mb-5">
@@ -422,7 +419,7 @@ export function Nav({
           )}
           {navList}
         </nav>
-        <div className="border-t border-black/[0.06] p-2">
+        <div className="border-t border-[var(--border)] p-2">
           <ProfileMenu signOutAction={signOutAction} user={user} />
         </div>
       </aside>
@@ -430,7 +427,7 @@ export function Nav({
       <header
         className={cn(
           "sticky top-0 z-40 border-b lg:hidden",
-          open ? "border-black/[0.06] bg-[#f5f5f7]" : "border-black/[0.06] bg-[#f5f5f7]/80 backdrop-blur-xl backdrop-saturate-150",
+          open ? "border-black/[0.06] bg-[var(--canvas)]" : "border-black/[0.06] bg-[var(--canvas)]/85 backdrop-blur-xl backdrop-saturate-150",
         )}
       >
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6">

@@ -25,7 +25,7 @@ interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
 /** Inline message block. Pass role="alert" for errors and role="status" for confirmations. */
 export function Alert({ tone = "info", title, className, children, ...rest }: AlertProps) {
   return (
-    <div className={cn("flex gap-3 rounded-md border px-4 py-3 text-sm leading-relaxed", tones[tone], className)} {...rest}>
+    <div className={cn("flex gap-3 rounded-lg border px-4 py-3 text-sm leading-relaxed", tones[tone], className)} {...rest}>
       <svg viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         {icons[tone]}
