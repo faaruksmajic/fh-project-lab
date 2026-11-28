@@ -45,20 +45,38 @@ export function numberKey(number: string): NumberKey | undefined {
   return { seq: Number(m[1]), month: Number(m[2]), year: Number(m[3].slice(-2)) };
 }
 
-/** The number printed after "Broj računa" or "INVOICE-No"; the label and value may be apart in the text. */
+/**
+ * The number printed after "Broj računa" or "INVOICE-No" (the earlier layout),
+ * or after the "#" under INVOICE / RAČUN (the current one); the label and value
+ * may be apart in the text.
+ */
 export function findInvoiceNumber(text: string): string | undefined {
-  const m = text.match(/(?:Broj ra[čc]una|INVOICE-No)\D{0,60}?(\d{1,4}\s*-\s*\d{1,2}\s*[/:.\-]\s*\d{2,4})/i);
+  const m =
+    text.match(/(?:Broj ra[čc]una|INVOICE-No)\D{0,60}?(\d{1,4}\s*-\s*\d{1,2}\s*[/:.\-]\s*\d{2,4})/i) ??
+    text.match(/(?:INVOICE|RA[ČC]UN)\s*#\s*(\d{1,4}\s*-\s*\d{1,2}\s*[/:.\-]\s*\d{2,4})/);
   return m ? m[1].replace(/\s+/g, "") : undefined;
 }
 
-/** The date after "Datum računa" or "INVOICE-Date" ("29.10.2026", "02.12.2024."), as an ISO date. */
-export function findInvoiceDate(text: string): IsoDate | undefined {
-  const m = text.match(/(?:Datum ra[čc]una|INVOICE-Date)[\s\S]{0,100}?\b(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/i);
-  if (!m) return undefined;
-  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+const EN_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+function isoOf(year: number, month: number, day: number): IsoDate | undefined {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return undefined;
   return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The invoice date as an ISO date: after "Datum računa" / "INVOICE-Date" in the
+ * earlier layout ("29.10.2026", "02.12.2024."), or after "Datum:" / "Date:" in
+ * the current one ("29.10.2026.", "Jun 19, 2026").
+ */
+export function findInvoiceDate(text: string): IsoDate | undefined {
+  const numeric = text.match(/(?:Datum ra[čc]una|INVOICE-Date|Datum:)[\s\S]{0,100}?\b(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/i);
+  if (numeric) return isoOf(Number(numeric[3]), Number(numeric[2]), Number(numeric[1]));
+  const english = text.match(/Date:\s*([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),\s*(\d{4})/);
+  if (!english) return undefined;
+  const month = EN_MONTHS.indexOf(english[1].toLowerCase()) + 1;
+  return month ? isoOf(Number(english[3]), month, Number(english[2])) : undefined;
 }
 
 /**

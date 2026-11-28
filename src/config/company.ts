@@ -17,6 +17,8 @@ export const company = {
   bankName: "",
   /** Bank name and address as printed on foreign invoices. */
   bankAddress: "",
+  /** City and country of the bank, its own line on foreign invoices. */
+  bankCity: "",
   swift: "",
   iban: "",
   responsiblePerson: "",
@@ -53,6 +55,7 @@ export interface InvoiceCompany {
   bankAccount: string;
   bankName: string;
   bankAddress: string;
+  bankCity: string;
   swift: string;
   iban: string;
   responsiblePerson: string;

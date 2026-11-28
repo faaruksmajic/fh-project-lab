@@ -22,7 +22,7 @@ import {
 import { ActionError } from "../ActionError";
 import { Button, ButtonLink } from "../ui/Button";
 import { cn } from "../ui/cn";
-import { Field, Hint, Input } from "../ui/Field";
+import { Field, Hint, Input, Textarea } from "../ui/Field";
 import placeholderLogo from "@/assets/logo.png";
 
 type Statuses = Record<SetupStepKey, StepStatus>;
@@ -152,7 +152,10 @@ function DetailsStep({
               error={error}
               className={f.wide ? "sm:col-span-2" : undefined}
             >
-              <Input
+              {f.multiline ? (
+                <Textarea id={`setup-${f.key}`} name={f.key} defaultValue={info[f.key]} placeholder={f.placeholder} rows={2} aria-invalid={error ? true : undefined} />
+              ) : (
+                <Input
                 id={`setup-${f.key}`}
                 name={f.key}
                 defaultValue={info[f.key]}
@@ -160,6 +163,7 @@ function DetailsStep({
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `setup-${f.key}-error` : undefined}
               />
+              )}
             </Field>
           );
         })}

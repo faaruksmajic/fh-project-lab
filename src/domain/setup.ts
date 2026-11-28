@@ -36,11 +36,11 @@ export const SETUP_STEPS: readonly { key: SetupStepKey; title: string; descripti
 ];
 
 /** Company fields asked for in the first step: what an invoice prints. */
-export const SETUP_FIELDS: readonly { key: CompanyInfoKey; label: string; placeholder?: string; wide?: boolean }[] = [
+export const SETUP_FIELDS: readonly { key: CompanyInfoKey; label: string; placeholder?: string; wide?: boolean; multiline?: boolean }[] = [
   { key: "legalName", label: "Puni naziv", placeholder: "FH Project Lab d.o.o.", wide: true },
   { key: "shortName", label: "Skraćeni naziv", placeholder: "FH Project Lab" },
   { key: "director", label: "Direktor / odgovorna osoba" },
-  { key: "address", label: "Adresa (sjedište)", placeholder: "Ulica i broj, 71000 Sarajevo", wide: true },
+  { key: "address", label: "Adresa (sjedište)", placeholder: "Ulica i broj, grad\nDržava", wide: true, multiline: true },
   { key: "idNumber", label: "ID broj (JIB)" },
   { key: "vatNumber", label: "PDV broj", placeholder: "Prazno ako niste u PDV sistemu" },
   { key: "phone", label: "Telefon" },
@@ -49,7 +49,8 @@ export const SETUP_FIELDS: readonly { key: CompanyInfoKey; label: string; placeh
   { key: "bankAccount", label: "Žiro račun" },
   { key: "iban", label: "IBAN" },
   { key: "swift", label: "SWIFT / BIC" },
-  { key: "bankAddress", label: "Banka i adresa banke (za inostrane fakture)", wide: true },
+  { key: "bankAddress", label: "Adresa banke", placeholder: "Ulica i broj" },
+  { key: "bankCity", label: "Grad i država banke", placeholder: "Sarajevo, Bosnia and Herzegovina" },
   { key: "bankAccountHolder", label: "Vlasnik računa (velikim slovima)", placeholder: "FH PROJECT LAB DOO" },
 ];
 
@@ -125,6 +126,7 @@ export function invoiceCompany(info: CompanyInfo): InvoiceCompany {
     bankAccount: pick(info.bankAccount, company.bankAccount),
     bankName: pick(info.bankName, company.bankName),
     bankAddress: pick(info.bankAddress, company.bankAddress),
+    bankCity: pick(info.bankCity, company.bankCity),
     swift: pick(info.swift, company.swift),
     iban: pick(info.iban, company.iban),
     responsiblePerson: pick(info.director, company.responsiblePerson),

@@ -163,7 +163,7 @@ describe("commitImport", () => {
     await commitImport(store, fixture());
     const invoices = await store.listInvoices();
     expect(nextSeq(invoices)).toBe(59);
-    expect(nextNumber(invoices, "2026-11-03")).toEqual({ seq: 59, number: "059-11/26" });
+    expect(nextNumber(invoices, "2026-11-03")).toEqual({ seq: 59, number: "59" });
   });
 
   it("refuses to commit when the register already holds any row", async () => {

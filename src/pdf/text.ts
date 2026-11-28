@@ -5,6 +5,9 @@
 import pdfParse from "pdf-parse/lib/pdf-parse.js";
 
 export async function extractPdfText(bytes: Uint8Array): Promise<string> {
-  const parsed = await pdfParse(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
-  return parsed.text.replace(/\s+/g, " ").trim();
+  const read = async () => (await pdfParse(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength))).text;
+  // pdf-parse's bundled pdf.js (1.10) sometimes throws "bad XRef entry" on its
+  // first pass over a valid file and reads it fine on the next one.
+  const text = await read().catch(read);
+  return text.replace(/\s+/g, " ").trim();
 }

@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
-import pdfParse from "pdf-parse";
+import { extractPdfText } from "@/pdf/text";
 import { computeTotals } from "@/domain/money";
 import type { Invoice } from "@/domain/types";
 import { renderInvoicePdf } from "@/pdf/render";
 import { company } from "@/config/company";
 
 async function textOf(pdf: Buffer): Promise<string> {
-  const parsed = await pdfParse(pdf);
-  return parsed.text.replace(/\s+/g, " ");
+  return extractPdfText(new Uint8Array(pdf));
 }
 
 function domesticInvoice(): Invoice {
@@ -85,28 +84,29 @@ describe("renderInvoicePdf", () => {
 
     const text = await textOf(pdf);
     expect(text).toContain("057-10/26");
-    expect(text).toContain("29.10.2026");
-    expect(text).toContain("9779,00");
-    expect(text).toContain("Odgovorna osoba");
+    expect(text).toContain("RAČUN");
+    expect(text).toContain("29.10.2026.");
+    expect(text).toContain("9779,00 BAM");
+    expect(text).toContain("Za plaćanje");
     expect(text).toContain("Lupon Ventures d.o.o.");
     expect(text).toContain("oslobođen prema članu 57");
     expect(text).not.toContain("PREGLED");
   });
 
-  it("renders the Horvath-style foreign invoice with WHT, amount for payment and BAM total", async () => {
+  it("renders a foreign invoice with WHT, the balance due and the BAM total from the rate note", async () => {
     const pdf = await renderInvoicePdf(foreignInvoice());
     expect(pdf.subarray(0, 4).toString("latin1")).toBe("%PDF");
 
     const text = await textOf(pdf);
-    expect(text).toContain("INVOICE-No");
-    expect(text).toContain("058-11/26");
-    expect(text).toContain("01.11.2026");
-    expect(text).toContain("54000,00");
-    expect(text).toContain("-2700,00");
-    expect(text).toContain("51300,00");
-    expect(text).toContain("23948,94");
+    expect(text).toContain("INVOICE");
+    expect(text).toContain("# 058-11/26");
+    expect(text).toContain("Nov 1, 2026");
+    expect(text).toContain("SAR 54,000.00");
+    expect(text).toContain("-SAR 2,700.00");
+    expect(text).toContain("Balance Due:SAR 51,300.00");
+    expect(text).toContain("Total BAM: 23948,94 BAM");
     expect(text).toContain("1 SAR = 0,466841 BAM");
-    expect(text).toContain(`SWIFT: ${company.swift}`);
+    expect(text).toContain("Beneficiary name:");
     expect(text).not.toContain("BF-REGISTER-ONLY");
     expect(text).not.toContain("PREGLED");
   });
@@ -121,7 +121,7 @@ describe("renderInvoicePdf", () => {
     const text = await textOf(await renderInvoicePdf(invoice));
 
     expect(text).toContain("100,00");
-    expect(text).toContain("150,00");
+    expect(text).toContain("150,00 BAM");
     expect(text).toContain("25,50");
     expect(text).toContain("175,50");
     expect(text).not.toContain("200,00");
@@ -149,7 +149,7 @@ describe("renderInvoicePdf", () => {
     expect(text).toContain("OIB: 18397783239");
   });
 
-  it("prints only amount for payment, VAT and BAM total on a foreign invoice without WHT", async () => {
+  it("prints Subtotal, Tax, Total and Balance Due on a foreign invoice without WHT", async () => {
     const invoice = foreignInvoice();
     invoice.currency = "EUR";
     invoice.whtPercent = undefined;
@@ -157,12 +157,11 @@ describe("renderInvoicePdf", () => {
 
     const text = await textOf(await renderInvoicePdf(invoice));
 
-    expect(text).toContain("Total EUR for payment");
-    expect(text).toContain("VAT BAM/EUR");
-    expect(text).toContain("Total BAM for payment");
-    expect(text).toContain("5085,08");
+    expect(text).toContain("Subtotal:€2,600.00");
+    expect(text).toContain("Tax (0%):€0.00");
+    expect(text).toContain("Total:€2,600.00");
+    expect(text).toContain("Balance Due:€2,600.00");
     expect(text).not.toContain("Withholding");
-    expect(text).not.toContain("invoice amount");
   });
 
   it("renders no preview or draft marks of any kind", async () => {
@@ -170,11 +169,12 @@ describe("renderInvoicePdf", () => {
     expect(text).not.toMatch(/PREGLED|nije kreiran|not issued/i);
   });
 
-  it("prints the company and logo it is given", async () => {
+  it("prints the company it is given", async () => {
     const text = await textOf(
       await renderInvoicePdf(domesticInvoice(), { company: { ...company, legalName: "Test Lab d.o.o.", shortName: "Test Lab", bankAccount: "1234567890" } }),
     );
     expect(text).toContain("Test Lab nije u PDV sistemu");
     expect(text).toContain("Žiro račun broj 1234567890");
+    expect(text).toContain("Test Lab d.o.o.");
   });
 });

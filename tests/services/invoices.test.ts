@@ -139,7 +139,7 @@ describe("createInvoice", () => {
 
     expect(pdfError).toBeUndefined();
     expect(invoice.seq).toBe(59);
-    expect(invoice.number).toBe("059-11/26");
+    expect(invoice.number).toBe("59");
     expect(invoice.state).toBe("Izdata");
     expect(invoice.paymentStatus).toBe("Nije plaćena");
     expect(invoice.totals.grossMinor).toBe(977_900);
@@ -152,7 +152,7 @@ describe("createInvoice", () => {
     expect(uploads.mock.calls[0][0]).toMatchObject({
       invoiceId: invoice.id,
       year: 2026,
-      fileName: "Lupon Ventures d.o.o. 059-11-26.pdf",
+      fileName: "Lupon Ventures d.o.o. 59.pdf",
       existingFileId: undefined,
     });
     expect(deps.renderPdf).toHaveBeenCalledTimes(1);
@@ -234,7 +234,7 @@ describe("createInvoice", () => {
     const second = okValue(await createInvoice(deps, domesticInput())).invoice;
 
     expect(second.id).toBe(first.id);
-    expect(second.number).toBe("059-11/26");
+    expect(second.number).toBe("59");
     expect(await deps.store.listInvoices()).toHaveLength(59);
     expect(uploads).toHaveBeenCalledTimes(1);
   });
@@ -259,13 +259,13 @@ describe("createInvoice", () => {
     const { invoice } = okValue(await createInvoice(deps, domesticInput()));
 
     expect(invoice.seq).toBe(60);
-    expect(invoice.number).toBe("060-11/26");
+    expect(invoice.number).toBe("60");
     const rows = await base.listInvoices();
     expect(rows).toHaveLength(60);
     expect(rows.filter((r) => r.seq === 59).map((r) => r.id)).toEqual(["other-tab"]);
     expect(rows.filter((r) => r.seq === 60).map((r) => r.id)).toEqual([invoice.id]);
     expect(uploads).toHaveBeenCalledTimes(1);
-    expect(uploads.mock.calls[0][0].fileName).toContain("060-11-26");
+    expect(uploads.mock.calls[0][0].fileName).toContain("60");
   });
 
   it("takes the next number when the store refuses the append because the Seq is already taken", async () => {
@@ -290,7 +290,7 @@ describe("createInvoice", () => {
     const { invoice } = okValue(await createInvoice(deps, domesticInput()));
 
     expect(invoice.seq).toBe(60);
-    expect(invoice.number).toBe("060-11/26");
+    expect(invoice.number).toBe("60");
     const rows = await base.listInvoices();
     expect(rows).toHaveLength(60);
     expect(rows.filter((r) => r.seq === 59).map((r) => r.id)).toEqual(["other-tab"]);
@@ -388,7 +388,7 @@ describe("createInvoice", () => {
     const first = okValue(a).invoice;
     const second = okValue(b).invoice;
     expect(first.id).toBe(second.id);
-    expect(first.number).toBe("059-11/26");
+    expect(first.number).toBe("59");
     expect(await deps.store.listInvoices()).toHaveLength(59);
     expect(uploads).toHaveBeenCalledTimes(1);
   });
@@ -403,14 +403,14 @@ describe("createInvoice", () => {
     const { invoice, pdfError } = okValue(await createInvoice(deps, domesticInput()));
 
     expect(pdfError).toContain("503");
-    expect(invoice.number).toBe("059-11/26");
+    expect(invoice.number).toBe("59");
     expect(invoice.pdfFileId).toBeUndefined();
     const stored = await deps.store.getInvoice(invoice.id);
     expect(stored?.pdfFileId).toBeUndefined();
     expect(stored?.seq).toBe(59);
 
     const regenerated = okValue(await regeneratePdf(deps, invoice.id));
-    expect(regenerated.number).toBe("059-11/26");
+    expect(regenerated.number).toBe("59");
     expect(regenerated.pdfFileId).toBeDefined();
     expect(uploads).toHaveBeenCalledTimes(2);
     expect((await deps.store.getInvoice(invoice.id))?.pdfFileId).toBe(regenerated.pdfFileId);
@@ -497,7 +497,7 @@ describe("typed invoice numbers and deletion", () => {
     const deps = makeDeps();
     const created = okValue(await createInvoice(deps, domesticInput({ seq: "70" }))).invoice;
     expect(created.seq).toBe(70);
-    expect(created.number).toBe("070-11/26");
+    expect(created.number).toBe("70");
     expect(okValue(await previewInvoice(deps, domesticInput({ seq: "61" })))).toBeDefined();
   });
 
@@ -522,14 +522,14 @@ describe("typed invoice numbers and deletion", () => {
     seedHistory();
     const deps = makeDeps();
     const created = okValue(await createInvoice(deps, domesticInput())).invoice;
-    expect(created.number).toBe("059-11/26");
+    expect(created.number).toBe("59");
 
-    expect(okValue(await deleteInvoice(deps, created.id)).number).toBe("059-11/26");
+    expect(okValue(await deleteInvoice(deps, created.id)).number).toBe("59");
     expect(await deps.store.getInvoice(created.id)).toBeUndefined();
     await expect(deps.store.getPdf(created.pdfFileId!)).rejects.toThrow();
 
     const again = okValue(await createInvoice(deps, domesticInput({ idempotencyKey: "other" }))).invoice;
-    expect(again.number).toBe("059-11/26");
+    expect(again.number).toBe("59");
     expect(errValue(await deleteInvoice(deps, "missing")).code).toBe("not_found");
   });
 });
@@ -542,7 +542,7 @@ describe("previewInvoice", () => {
 
     const bytes = okValue(await previewInvoice(deps, domesticInput()));
 
-    expect(new TextDecoder().decode(bytes)).toBe("pdf 059-11/26");
+    expect(new TextDecoder().decode(bytes)).toBe("pdf 59");
     expect(await deps.store.listInvoices()).toHaveLength(58);
     expect(uploads).not.toHaveBeenCalled();
   });
@@ -572,7 +572,7 @@ describe("editInvoice", () => {
 
     expect(invoice.id).toBe(created.id);
     expect(invoice.seq).toBe(59);
-    expect(invoice.number).toBe("059-11/26");
+    expect(invoice.number).toBe("59");
     expect(invoice.date).toBe("2026-11-20");
     expect(invoice.totals.grossMinor).toBe(1_200_000);
     expect(invoice.amountBamMinor).toBe(1_200_000);
@@ -627,14 +627,14 @@ describe("lifecycle", () => {
     const storno = okValue(await stornoInvoice(deps, created.id));
 
     expect(storno.state).toBe("Stornirana");
-    expect(storno.number).toBe("059-11/26");
+    expect(storno.number).toBe("59");
     expect(storno.amountBamMinor).toBe(0);
     expect(storno.totals.grossMinor).toBe(977_900);
     expect(errValue(await stornoInvoice(deps, created.id)).code).toBe("stornirana");
     expect(errValue(await markSent(deps, created.id)).code).toBe("stornirana");
 
     const next = okValue(await createInvoice(deps, domesticInput({ idempotencyKey: "key-2" }))).invoice;
-    expect(next.number).toBe("060-11/26");
+    expect(next.number).toBe("60");
     expect(await deps.store.listInvoices()).toHaveLength(60);
   });
 

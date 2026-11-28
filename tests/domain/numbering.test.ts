@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { formatNumber, nextNumber, nextSeq, parseNumber } from "@/domain/numbering";
 
 describe("nextSeq / nextNumber", () => {
-  it("continues across years: after 58 an invoice dated 2027-01-05 is 059-01/27", () => {
+  it("continues across years: after 58 an invoice dated 2027-01-05 is 59", () => {
     const rows = [{ seq: 56 }, { seq: 58 }, { seq: 57 }];
     expect(nextSeq(rows)).toBe(59);
-    expect(nextNumber(rows, "2027-01-05")).toEqual({ seq: 59, number: "059-01/27" });
+    expect(nextNumber(rows, "2027-01-05")).toEqual({ seq: 59, number: "59" });
   });
 
   it("counts stornirane and imported rows", () => {
@@ -22,12 +22,14 @@ describe("nextSeq / nextNumber", () => {
 });
 
 describe("formatNumber", () => {
-  it("pads to three digits", () => {
-    expect(formatNumber(7, "2024-07-15")).toBe("007-07/24");
+  it("is the plain running number, as printed on FH Project Lab's invoices", () => {
+    expect(formatNumber(7, "2024-07-15")).toBe("7");
+    expect(formatNumber(1000, "2030-03-01")).toBe("1000");
   });
 
-  it("does not truncate seq 1000", () => {
-    expect(formatNumber(1000, "2030-03-01")).toBe("1000-03/30");
+  it("still refuses an invalid date or running number", () => {
+    expect(() => formatNumber(7, "15.07.2024")).toThrow();
+    expect(() => formatNumber(0, "2024-07-15")).toThrow();
   });
 });
 
